@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Building Production-Ready ML Pipelines with Python — Koushik Datla</title>
+  <meta name="description" content="A step-by-step guide to building robust, maintainable machine learning pipelines — from data ingestion to model serving.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="nav nav--scrolled" id="nav">
+    <div class="nav__container">
+      <a href="../index.html" class="nav__logo">KD<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== ARTICLE ===== -->
+  <article class="post">
+    <header class="post__header">
+      <div class="container container--narrow">
+        <a href="../blog.html" class="post__back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Blog
+        </a>
+        <div class="post__meta">
+          <span class="post__category">Tutorial</span>
+          <time class="post__date">February 20, 2026</time>
+          <span class="post__reading-time">8 min read</span>
+        </div>
+        <h1 class="post__title">Building Production-Ready ML Pipelines with Python</h1>
+        <p class="post__subtitle">A step-by-step guide to building robust, maintainable machine learning pipelines — from data ingestion and feature engineering to model serving and monitoring.</p>
+        <div class="post__tags">
+          <span class="tag">Python</span>
+          <span class="tag">MLOps</span>
+          <span class="tag">Scikit-Learn</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container container--narrow">
+      <div class="post__content">
+
+        <p>Most machine learning tutorials end at <code>model.fit()</code>. But in the real world, that's barely the beginning. A production ML system needs reliable data ingestion, reproducible feature engineering, model versioning, serving infrastructure, and monitoring — all stitched together into a pipeline that your team can maintain and iterate on.</p>
+
+        <p>In this post, I'll walk through the architecture and code for a production-ready ML pipeline using Python, Scikit-Learn, and a handful of battle-tested tools.</p>
+
+        <h2>The Anatomy of a Production Pipeline</h2>
+
+        <p>A well-structured ML pipeline typically has five stages:</p>
+
+        <ol>
+          <li><strong>Data Ingestion</strong> — Pull raw data from sources (databases, APIs, files)</li>
+          <li><strong>Feature Engineering</strong> — Transform raw data into model-ready features</li>
+          <li><strong>Training</strong> — Train and validate models with proper cross-validation</li>
+          <li><strong>Evaluation</strong> — Compare model performance against baselines and business metrics</li>
+          <li><strong>Serving</strong> — Deploy the model behind an API for real-time or batch inference</li>
+        </ol>
+
+        <p>Let's look at each one.</p>
+
+        <h2>1. Data Ingestion Layer</h2>
+
+        <p>The ingestion layer should be idempotent and handle failures gracefully. Here's a minimal pattern using dataclasses for configuration:</p>
+
+<pre><code>from dataclasses import dataclass
+from pathlib import Path
+import pandas as pd
+
+@dataclass
+class IngestionConfig:
+    source_path: Path
+    output_path: Path
+    date_column: str = "created_at"
+
+class DataIngestor:
+    def __init__(self, config: IngestionConfig):
+        self.config = config
+
+    def run(self) -> pd.DataFrame:
+        df = pd.read_parquet(self.config.source_path)
+        df[self.config.date_column] = pd.to_datetime(
+            df[self.config.date_column]
+        )
+        df = df.drop_duplicates()
+        df.to_parquet(self.config.output_path, index=False)
+        return df</code></pre>
+
+        <h2>2. Feature Engineering</h2>
+
+        <p>The key principle here is to make transformations <strong>reproducible</strong>. Scikit-Learn's <code>Pipeline</code> and <code>ColumnTransformer</code> are your best friends:</p>
+
+<pre><code>from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+
+def build_preprocessor(numeric_features, categorical_features):
+    numeric_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", StandardScaler()),
+    ])
+
+    categorical_pipeline = Pipeline([
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("encoder", OneHotEncoder(handle_unknown="ignore")),
+    ])
+
+    return ColumnTransformer([
+        ("num", numeric_pipeline, numeric_features),
+        ("cat", categorical_pipeline, categorical_features),
+    ])</code></pre>
+
+        <h2>3. Training with Experiment Tracking</h2>
+
+        <p>Never train a model without tracking the experiment. MLflow makes this straightforward:</p>
+
+<pre><code>import mlflow
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.model_selection import cross_val_score
+
+def train_model(X_train, y_train, params):
+    with mlflow.start_run():
+        model = GradientBoostingClassifier(**params)
+        scores = cross_val_score(
+            model, X_train, y_train, cv=5, scoring="f1"
+        )
+
+        mlflow.log_params(params)
+        mlflow.log_metric("cv_f1_mean", scores.mean())
+        mlflow.log_metric("cv_f1_std", scores.std())
+
+        model.fit(X_train, y_train)
+        mlflow.sklearn.log_model(model, "model")
+
+    return model</code></pre>
+
+        <h2>4. Model Evaluation</h2>
+
+        <p>Go beyond accuracy. For classification tasks, always look at the confusion matrix, precision-recall curve, and — most importantly — the <strong>business metric</strong> your model is optimizing for. A model with 95% accuracy that misses the most expensive failure mode is worse than one with 88% accuracy that catches them.</p>
+
+        <h2>5. Serving with FastAPI</h2>
+
+        <p>For real-time inference, FastAPI gives you a production-grade API with minimal boilerplate:</p>
+
+<pre><code>from fastapi import FastAPI
+import joblib
+import pandas as pd
+
+app = FastAPI()
+model = joblib.load("model/pipeline.joblib")
+
+@app.post("/predict")
+async def predict(features: dict):
+    df = pd.DataFrame([features])
+    prediction = model.predict(df)
+    probability = model.predict_proba(df).max()
+    return {
+        "prediction": int(prediction[0]),
+        "confidence": round(float(probability), 4),
+    }</code></pre>
+
+        <h2>Putting It All Together</h2>
+
+        <p>The real power comes from connecting these stages into an automated, version-controlled pipeline. Tools like <strong>Airflow</strong>, <strong>Prefect</strong>, or even a simple <strong>Makefile</strong> can orchestrate the flow. The key principles are:</p>
+
+        <ul>
+          <li>Every step is idempotent and can be re-run safely</li>
+          <li>Configuration is separated from code</li>
+          <li>Every experiment is tracked and reproducible</li>
+          <li>The model is never deployed without automated evaluation against a baseline</li>
+        </ul>
+
+        <p>In future posts, I'll dive deeper into monitoring for model drift, A/B testing strategies for ML systems, and how to handle feature stores at scale. Stay tuned.</p>
+
+        <hr>
+
+        <p><em>Have questions or want to discuss? Feel free to <a href="../index.html#contact">reach out</a> — I love talking about MLOps.</em></p>
+
+      </div>
+    </div>
+  </article>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Koushik Datla. Built with care.</p>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>

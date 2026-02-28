@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MLflow vs Weights &amp; Biases: Experiment Tracking Compared — Koushik Datla</title>
+  <meta name="description" content="A practical comparison of MLflow and Weights & Biases for experiment tracking — features, pricing, setup, and when to choose each.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+  <nav class="nav nav--scrolled" id="nav">
+    <div class="nav__container">
+      <a href="../index.html" class="nav__logo">KD<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <article class="post">
+    <header class="post__header">
+      <div class="container container--narrow">
+        <a href="../blog.html" class="post__back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Blog
+        </a>
+        <div class="post__meta">
+          <span class="post__category">Tools</span>
+          <time class="post__date">January 18, 2026</time>
+          <span class="post__reading-time">7 min read</span>
+        </div>
+        <h1 class="post__title">MLflow vs Weights &amp; Biases: Experiment Tracking Compared</h1>
+        <p class="post__subtitle">A practical comparison of two popular experiment tracking platforms — features, pricing, ease of setup, and when to pick one over the other.</p>
+        <div class="post__tags">
+          <span class="tag">MLflow</span>
+          <span class="tag">W&amp;B</span>
+          <span class="tag">MLOps</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container container--narrow">
+      <div class="post__content">
+
+        <p>If you're training machine learning models without experiment tracking, you're navigating without a map. You'll eventually lose track of which hyperparameters produced which results, which dataset version a model was trained on, and why that model from three weeks ago was actually better than today's.</p>
+
+        <p>The two most popular tools for solving this are <strong>MLflow</strong> and <strong>Weights &amp; Biases (W&amp;B)</strong>. I've used both extensively in production settings, and the right choice depends on your team, your infrastructure, and your priorities.</p>
+
+        <h2>MLflow: The Open-Source Workhorse</h2>
+
+        <p>MLflow, originally created at Databricks, is an open-source platform with four main components: Tracking, Projects, Models, and the Model Registry. For most teams, Tracking and the Model Registry are the bread and butter.</p>
+
+        <p>Getting started is minimal:</p>
+
+<pre><code>import mlflow
+
+mlflow.set_tracking_uri("http://localhost:5000")
+mlflow.set_experiment("churn-prediction")
+
+with mlflow.start_run():
+    mlflow.log_param("learning_rate", 0.01)
+    mlflow.log_param("n_estimators", 200)
+    mlflow.log_param("max_depth", 6)
+
+    model = train_model(X_train, y_train)
+
+    mlflow.log_metric("auc", 0.94)
+    mlflow.log_metric("f1", 0.87)
+
+    mlflow.sklearn.log_model(model, "model")</code></pre>
+
+        <p><strong>Strengths:</strong></p>
+        <ul>
+          <li><strong>Self-hosted and free.</strong> You own your data. No vendor lock-in, no per-seat pricing. Run it on a VM, in a container, or on Databricks.</li>
+          <li><strong>Model Registry.</strong> First-class support for model versioning and stage transitions (Staging → Production → Archived). Integrates directly with deployment workflows.</li>
+          <li><strong>Framework-agnostic.</strong> Auto-logging support for Scikit-Learn, PyTorch, TensorFlow, XGBoost, LightGBM, and more.</li>
+          <li><strong>REST API.</strong> Everything is accessible programmatically, making it easy to integrate into CI/CD pipelines.</li>
+        </ul>
+
+        <p><strong>Weaknesses:</strong></p>
+        <ul>
+          <li><strong>UI is functional but basic.</strong> The dashboard shows runs and metrics, but visualization capabilities are limited compared to W&amp;B.</li>
+          <li><strong>Infrastructure burden.</strong> You're responsible for hosting, backups, authentication, and scaling the tracking server and artifact store.</li>
+          <li><strong>Collaboration features are minimal</strong> in the open-source version. No built-in comments, report sharing, or team workspaces.</li>
+        </ul>
+
+        <h2>Weights &amp; Biases: The Polished Experience</h2>
+
+        <p>W&amp;B is a managed platform that emphasizes developer experience and collaboration. The logging API is similarly simple:</p>
+
+<pre><code>import wandb
+
+wandb.init(project="churn-prediction", config={
+    "learning_rate": 0.01,
+    "n_estimators": 200,
+    "max_depth": 6,
+})
+
+model = train_model(X_train, y_train)
+
+wandb.log({"auc": 0.94, "f1": 0.87})
+
+# Automatically tracks system metrics (GPU, CPU, memory)
+# Automatically saves code and git state</code></pre>
+
+        <p><strong>Strengths:</strong></p>
+        <ul>
+          <li><strong>Beautiful, interactive dashboards.</strong> Parallel coordinates, custom panels, comparison tables, and automatic metric plots that update in real-time during training.</li>
+          <li><strong>Sweeps.</strong> Built-in hyperparameter optimization with Bayesian, grid, and random search — orchestrated across multiple machines with a single config file.</li>
+          <li><strong>Artifacts and lineage tracking.</strong> Version datasets, models, and any file with full dependency graphs showing exactly what produced what.</li>
+          <li><strong>Reports.</strong> Create shareable, interactive documents combining visualizations, markdown, and embedded run comparisons. Excellent for stakeholder communication.</li>
+          <li><strong>System metrics.</strong> Automatically logs GPU utilization, memory, CPU, disk I/O — invaluable for debugging training bottlenecks.</li>
+          <li><strong>Zero infrastructure.</strong> It's managed. Sign up and start logging.</li>
+        </ul>
+
+        <p><strong>Weaknesses:</strong></p>
+        <ul>
+          <li><strong>Pricing.</strong> Free for individuals and academic use, but team plans start at $50/user/month. This adds up for larger organizations.</li>
+          <li><strong>Data leaves your network</strong> (unless you use the self-hosted option, which requires an enterprise contract). Some regulated industries can't use the cloud version.</li>
+          <li><strong>Model Registry is newer</strong> and less mature than MLflow's. It works, but the stage-transition workflow isn't as polished.</li>
+        </ul>
+
+        <h2>Head-to-Head Comparison</h2>
+
+        <p>Here's how they stack up across the dimensions that matter most:</p>
+
+        <ul>
+          <li><strong>Setup time:</strong> W&amp;B wins — pip install and you're logging. MLflow requires a tracking server.</li>
+          <li><strong>Dashboard quality:</strong> W&amp;B wins decisively. The interactive panels and customization options are significantly ahead.</li>
+          <li><strong>Model Registry:</strong> MLflow wins. More mature, better stage management, wider deployment integrations.</li>
+          <li><strong>Cost:</strong> MLflow wins — it's free (though you pay for infrastructure). W&amp;B free tier is generous for individuals.</li>
+          <li><strong>Data privacy:</strong> MLflow wins — self-hosted means full control. W&amp;B cloud means data leaves your network.</li>
+          <li><strong>Collaboration:</strong> W&amp;B wins — reports, team workspaces, and inline comments make sharing results easy.</li>
+          <li><strong>Hyperparameter tuning:</strong> W&amp;B wins with built-in Sweeps. MLflow needs external tools like Optuna or Ray Tune.</li>
+        </ul>
+
+        <h2>When to Choose What</h2>
+
+        <p><strong>Choose MLflow when:</strong></p>
+        <ul>
+          <li>You need full control over your data and infrastructure</li>
+          <li>You're already in the Databricks ecosystem</li>
+          <li>Model registry and deployment workflow are your primary concerns</li>
+          <li>Budget is tight and you have DevOps capacity to maintain the server</li>
+        </ul>
+
+        <p><strong>Choose W&amp;B when:</strong></p>
+        <ul>
+          <li>You want the best experiment visualization and comparison experience</li>
+          <li>You need built-in hyperparameter sweeps</li>
+          <li>Team collaboration and report sharing are priorities</li>
+          <li>You don't want to manage infrastructure</li>
+        </ul>
+
+        <p><strong>Or use both.</strong> This is actually my preferred approach for many projects. Use W&amp;B for experiment exploration and hyperparameter tuning during development, then log the final model to MLflow's Model Registry for the production deployment pipeline. The two tools complement each other well.</p>
+
+        <hr>
+
+        <p><em>Have experience with either tool? I'd love to hear what's worked for your team. <a href="../index.html#contact">Reach out</a>.</em></p>
+
+      </div>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Koushik Datla. Built with care.</p>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>

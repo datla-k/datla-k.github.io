@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Understanding Transformer Architectures: From Attention to GPT — Koushik Datla</title>
+  <meta name="description" content="Demystifying the transformer architecture — how self-attention works, why it replaced RNNs, and what makes modern LLMs tick.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+  <nav class="nav nav--scrolled" id="nav">
+    <div class="nav__container">
+      <a href="../index.html" class="nav__logo">KD<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <article class="post">
+    <header class="post__header">
+      <div class="container container--narrow">
+        <a href="../blog.html" class="post__back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Blog
+        </a>
+        <div class="post__meta">
+          <span class="post__category">Concepts</span>
+          <time class="post__date">February 5, 2026</time>
+          <span class="post__reading-time">10 min read</span>
+        </div>
+        <h1 class="post__title">Understanding Transformer Architectures: From Attention to GPT</h1>
+        <p class="post__subtitle">Demystifying the transformer architecture — how self-attention works, why it replaced RNNs, and what makes modern LLMs tick under the hood.</p>
+        <div class="post__tags">
+          <span class="tag">Deep Learning</span>
+          <span class="tag">NLP</span>
+          <span class="tag">Transformers</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container container--narrow">
+      <div class="post__content">
+
+        <p>The transformer architecture, introduced in the landmark 2017 paper <em>"Attention Is All You Need"</em>, has fundamentally reshaped how we build models for language, vision, and beyond. Every major language model today — GPT-4, Claude, Gemini, Llama — is built on transformers. Yet the core mechanism is surprisingly elegant once you peel back the math.</p>
+
+        <p>In this post I'll walk through the key ideas, building from first principles to the full architecture.</p>
+
+        <h2>The Problem with Recurrence</h2>
+
+        <p>Before transformers, sequence modeling was dominated by recurrent neural networks (RNNs) and their variants — LSTMs and GRUs. These process tokens one at a time, maintaining a hidden state that carries information forward through the sequence.</p>
+
+        <p>This sequential nature creates two major problems:</p>
+
+        <ul>
+          <li><strong>Training is slow.</strong> Because each step depends on the previous step's output, you can't parallelize across time steps. A 1000-token sequence means 1000 sequential operations.</li>
+          <li><strong>Long-range dependencies are hard.</strong> Information from early tokens has to survive through hundreds of hidden state updates to influence later predictions. In practice, gradients vanish and the model "forgets."</li>
+        </ul>
+
+        <p>Transformers solve both problems with a single mechanism: <strong>attention</strong>.</p>
+
+        <h2>The Core Idea: Self-Attention</h2>
+
+        <p>Self-attention lets every token in a sequence directly attend to every other token in a single operation. Instead of passing information through a chain of hidden states, the model builds a weighted combination of all positions simultaneously.</p>
+
+        <p>Here's the intuition. Given a sequence of tokens, for each token we compute three vectors:</p>
+
+        <ul>
+          <li><strong>Query (Q)</strong> — "What am I looking for?"</li>
+          <li><strong>Key (K)</strong> — "What do I contain?"</li>
+          <li><strong>Value (V)</strong> — "What information do I provide?"</li>
+        </ul>
+
+        <p>The attention score between two tokens is the dot product of one token's query with another's key. High scores mean "this token is relevant to me." These scores are normalized with softmax, then used to create a weighted sum of the value vectors.</p>
+
+        <p>Mathematically:</p>
+
+<pre><code>Attention(Q, K, V) = softmax(Q @ K.T / sqrt(d_k)) @ V</code></pre>
+
+        <p>The <code>sqrt(d_k)</code> scaling factor prevents the dot products from growing too large as the dimension increases, which would push softmax into regions with vanishingly small gradients.</p>
+
+        <h2>Multi-Head Attention</h2>
+
+        <p>A single attention function captures one type of relationship. But language is rich — a word might be syntactically related to one word, semantically related to another, and co-referentially linked to a third.</p>
+
+        <p>Multi-head attention runs several attention functions in parallel, each with its own learned Q, K, V projection matrices. The outputs are concatenated and linearly projected:</p>
+
+<pre><code>MultiHead(Q, K, V) = Concat(head_1, ..., head_h) @ W_O
+
+where head_i = Attention(Q @ W_Q_i, K @ W_K_i, V @ W_V_i)</code></pre>
+
+        <p>With 8 or 16 heads, the model can simultaneously attend to different types of relationships at different positions. Research has shown that different heads learn interpretable patterns — some track syntactic structure, others handle coreference, and others capture positional patterns.</p>
+
+        <h2>Positional Encoding</h2>
+
+        <p>Since attention operates on sets (not sequences), the model has no inherent notion of order. The sentence "dog bites man" and "man bites dog" would produce identical attention patterns without positional information.</p>
+
+        <p>The original transformer uses sinusoidal positional encodings — fixed sine and cosine functions at different frequencies added to the input embeddings. Each dimension of the positional encoding uses a different frequency, creating a unique "fingerprint" for each position:</p>
+
+<pre><code>PE(pos, 2i)     = sin(pos / 10000^(2i/d_model))
+PE(pos, 2i + 1) = cos(pos / 10000^(2i/d_model))</code></pre>
+
+        <p>Modern models often use <strong>learned positional embeddings</strong> (GPT-2) or <strong>rotary positional embeddings (RoPE)</strong> which encode relative position directly into the attention computation. RoPE has become the standard in most recent LLMs because it generalizes better to sequence lengths not seen during training.</p>
+
+        <h2>The Full Transformer Block</h2>
+
+        <p>A single transformer block combines multi-head attention with a feed-forward network, connected by residual connections and layer normalization:</p>
+
+        <ol>
+          <li><strong>Multi-head self-attention</strong> — each token gathers information from all other tokens</li>
+          <li><strong>Add & LayerNorm</strong> — residual connection followed by normalization</li>
+          <li><strong>Feed-forward network</strong> — two linear layers with a non-linearity (typically GELU), applied independently to each position</li>
+          <li><strong>Add & LayerNorm</strong> — another residual connection and normalization</li>
+        </ol>
+
+<pre><code># Pseudocode for one transformer block
+def transformer_block(x):
+    # Self-attention with residual
+    attn_out = multi_head_attention(x, x, x)
+    x = layer_norm(x + attn_out)
+
+    # Feed-forward with residual
+    ff_out = feed_forward(x)  # Linear -> GELU -> Linear
+    x = layer_norm(x + ff_out)
+
+    return x</code></pre>
+
+        <p>The feed-forward network is where much of the model's "knowledge" is stored. Its hidden dimension is typically 4x the model dimension — for GPT-3, that's 12,288 to 49,152 neurons per layer.</p>
+
+        <h2>Encoder vs. Decoder: Two Flavors</h2>
+
+        <p>The original transformer has both an encoder (for understanding input) and a decoder (for generating output). But modern models tend to use one or the other:</p>
+
+        <ul>
+          <li><strong>Encoder-only</strong> (BERT) — bidirectional attention, each token sees all others. Great for classification, named entity recognition, and embedding tasks.</li>
+          <li><strong>Decoder-only</strong> (GPT) — causal attention with a mask that prevents tokens from attending to future positions. Used for text generation. This is the architecture behind ChatGPT, Claude, and most modern LLMs.</li>
+          <li><strong>Encoder-decoder</strong> (T5, original transformer) — encoder processes input bidirectionally, decoder generates output autoregressively with cross-attention to the encoder. Used for translation and summarization.</li>
+        </ul>
+
+        <p>The causal mask in decoder models is elegantly simple — it's just a triangular matrix that zeroes out attention scores for future positions, forcing left-to-right generation.</p>
+
+        <h2>Scaling Laws and Why Size Matters</h2>
+
+        <p>One of the most remarkable discoveries is that transformer performance follows predictable <strong>scaling laws</strong>. OpenAI's research showed that loss decreases as a power law with respect to model size, dataset size, and compute budget.</p>
+
+        <p>This means you can predict how well a model will perform before training it — just by knowing how many parameters and tokens you'll use. It's why the field has moved so aggressively toward larger models: the math says bigger will be better, and it consistently is.</p>
+
+        <p>GPT-3 has 175 billion parameters across 96 transformer layers. GPT-4 is rumored to use a mixture-of-experts architecture with over a trillion parameters. Yet the fundamental building block — the transformer block described above — is the same.</p>
+
+        <h2>Key Takeaways</h2>
+
+        <ul>
+          <li>Attention replaces recurrence, enabling parallel training and direct long-range connections</li>
+          <li>Multi-head attention captures different types of relationships simultaneously</li>
+          <li>Positional encodings inject sequence order into an otherwise order-agnostic architecture</li>
+          <li>Residual connections and layer normalization enable training of very deep networks</li>
+          <li>The architecture is remarkably simple — the same block repeated dozens or hundreds of times</li>
+        </ul>
+
+        <p>Understanding transformers isn't just academic — it's practical. When you're fine-tuning a model, debugging attention patterns, or deciding between encoder and decoder architectures for your use case, this understanding is what separates effective practitioners from those who treat models as black boxes.</p>
+
+        <hr>
+
+        <p><em>Want to discuss transformer architectures or NLP projects? <a href="../index.html#contact">Let's connect</a>.</em></p>
+
+      </div>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Koushik Datla. Built with care.</p>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
