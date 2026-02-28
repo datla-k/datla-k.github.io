@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Koushik Datla</title>
+  <meta name="description" content="Data science articles, tutorials, and insights by Koushik Datla.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="nav nav--scrolled" id="nav">
+    <div class="nav__container">
+      <a href="index.html" class="nav__logo">KD<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#skills">Skills</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="blog.html" class="active">Blog</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <header class="page-header">
+    <div class="container">
+      <h1 class="page-header__title">Blog</h1>
+      <p class="page-header__desc">Thoughts on data science, machine learning, and the craft of turning data into impact.</p>
+    </div>
+  </header>
+
+  <!-- ===== BLOG FILTER ===== -->
+  <section class="section blog-section">
+    <div class="container">
+      <div class="blog-filter" id="blogFilter">
+        <button class="blog-filter__btn active" data-filter="all">All</button>
+        <button class="blog-filter__btn" data-filter="tutorial">Tutorials</button>
+        <button class="blog-filter__btn" data-filter="concept">Concepts</button>
+        <button class="blog-filter__btn" data-filter="career">Career</button>
+        <button class="blog-filter__btn" data-filter="tools">Tools</button>
+      </div>
+
+      <!-- ===== BLOG GRID ===== -->
+      <div class="blog-grid" id="blogGrid">
+
+        <article class="blog-card fade-in" data-category="tutorial">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%);">
+            <span class="blog-card__category">Tutorial</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Feb 20, 2026</time>
+            <h2 class="blog-card__title">
+              <a href="blog/building-ml-pipelines.html">Building Production-Ready ML Pipelines with Python</a>
+            </h2>
+            <p class="blog-card__excerpt">A step-by-step guide to building robust, maintainable machine learning pipelines — from data ingestion and feature engineering to model serving and monitoring.</p>
+            <div class="blog-card__tags">
+              <span>Python</span><span>MLOps</span><span>Scikit-Learn</span>
+            </div>
+            <a href="blog/building-ml-pipelines.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="blog-card fade-in" data-category="concept">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);">
+            <span class="blog-card__category">Concepts</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Feb 5, 2026</time>
+            <h2 class="blog-card__title">
+              <a href="blog/understanding-transformers.html">Understanding Transformer Architectures: From Attention to GPT</a>
+            </h2>
+            <p class="blog-card__excerpt">Demystifying the transformer architecture — how self-attention works, why it replaced RNNs, and what makes modern LLMs tick under the hood.</p>
+            <div class="blog-card__tags">
+              <span>Deep Learning</span><span>NLP</span><span>Transformers</span>
+            </div>
+            <a href="blog/understanding-transformers.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="blog-card fade-in" data-category="tools">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%);">
+            <span class="blog-card__category">Tools</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Jan 18, 2026</time>
+            <h2 class="blog-card__title">
+              <a href="blog/mlflow-vs-wandb.html">MLflow vs Weights & Biases: Experiment Tracking Compared</a>
+            </h2>
+            <p class="blog-card__excerpt">A practical comparison of two popular experiment tracking platforms — features, pricing, ease of setup, and when to pick one over the other.</p>
+            <div class="blog-card__tags">
+              <span>MLflow</span><span>W&B</span><span>MLOps</span>
+            </div>
+            <a href="blog/mlflow-vs-wandb.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="blog-card fade-in" data-category="tutorial">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);">
+            <span class="blog-card__category">Tutorial</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Jan 3, 2026</time>
+            <h2 class="blog-card__title">
+              <a href="blog/time-series-forecasting.html">Time Series Forecasting with Prophet and LSTM: A Hybrid Approach</a>
+            </h2>
+            <p class="blog-card__excerpt">Combining classical statistical methods with deep learning for more accurate demand forecasting — with full code walkthrough and evaluation metrics.</p>
+            <div class="blog-card__tags">
+              <span>Time Series</span><span>Prophet</span><span>TensorFlow</span>
+            </div>
+            <a href="blog/time-series-forecasting.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="blog-card fade-in" data-category="career">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #be185d 0%, #f472b6 100%);">
+            <span class="blog-card__category">Career</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Dec 12, 2025</time>
+            <h2 class="blog-card__title">
+              <a href="blog/analyst-to-scientist.html">From Data Analyst to Data Scientist: Lessons From My Career Transition</a>
+            </h2>
+            <p class="blog-card__excerpt">The skills I built, the mistakes I made, and the mindset shifts that helped me grow from reporting dashboards to building production ML systems.</p>
+            <div class="blog-card__tags">
+              <span>Career</span><span>Growth</span><span>Advice</span>
+            </div>
+            <a href="blog/analyst-to-scientist.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="blog-card fade-in" data-category="concept">
+          <div class="blog-card__image" style="background: linear-gradient(135deg, #059669 0%, #34d399 100%);">
+            <span class="blog-card__category">Concepts</span>
+          </div>
+          <div class="blog-card__body">
+            <time class="blog-card__date">Nov 28, 2025</time>
+            <h2 class="blog-card__title">
+              <a href="blog/feature-engineering.html">The Art of Feature Engineering: Techniques That Actually Work</a>
+            </h2>
+            <p class="blog-card__excerpt">Feature engineering is where domain knowledge meets creativity. Here are the techniques I rely on most — with real examples from production projects.</p>
+            <div class="blog-card__tags">
+              <span>Feature Engineering</span><span>ML</span><span>Best Practices</span>
+            </div>
+            <a href="blog/feature-engineering.html" class="blog-card__read-more">
+              Read article
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Koushik Datla. Built with care.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

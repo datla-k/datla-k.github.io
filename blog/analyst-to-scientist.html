@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From Data Analyst to Data Scientist: Lessons From My Career Transition — Koushik Datla</title>
+  <meta name="description" content="The skills I built, the mistakes I made, and the mindset shifts that helped me grow from reporting dashboards to building production ML systems.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+  <nav class="nav nav--scrolled" id="nav">
+    <div class="nav__container">
+      <a href="../index.html" class="nav__logo">KD<span class="accent">.</span></a>
+      <button class="nav__toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#projects">Projects</a></li>
+        <li><a href="../blog.html" class="active">Blog</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <article class="post">
+    <header class="post__header">
+      <div class="container container--narrow">
+        <a href="../blog.html" class="post__back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Blog
+        </a>
+        <div class="post__meta">
+          <span class="post__category">Career</span>
+          <time class="post__date">December 12, 2025</time>
+          <span class="post__reading-time">9 min read</span>
+        </div>
+        <h1 class="post__title">From Data Analyst to Data Scientist: Lessons From My Career Transition</h1>
+        <p class="post__subtitle">The skills I built, the mistakes I made, and the mindset shifts that helped me grow from reporting dashboards to building production ML systems.</p>
+        <div class="post__tags">
+          <span class="tag">Career</span>
+          <span class="tag">Growth</span>
+          <span class="tag">Advice</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container container--narrow">
+      <div class="post__content">
+
+        <p>Three years ago, I was a data analyst building Tableau dashboards and writing SQL queries to answer business questions. Today, I design and deploy machine learning systems that serve predictions at scale. The transition wasn't a straight line — it involved deliberate skill-building, a few wrong turns, and some mindset shifts that were harder than any technical learning.</p>
+
+        <p>If you're on a similar path, here's what I wish someone had told me at the start.</p>
+
+        <h2>The Skills That Mattered Most</h2>
+
+        <h3>1. Python Beyond Pandas</h3>
+
+        <p>As an analyst, I used Python primarily for data manipulation — Pandas, some Matplotlib, maybe a Seaborn heatmap. The gap to data science wasn't learning scikit-learn (that's the easy part). It was learning to write <strong>production-quality Python</strong>.</p>
+
+        <p>That means: classes and modules, not just notebooks. Virtual environments and dependency management. Error handling. Logging. Writing code that someone else can read, test, and deploy — not just code that produces the right number in a cell output.</p>
+
+        <p>The single most impactful thing I did was contributing to an open-source Python project. It forced me to write code that met standards far beyond "it works on my machine."</p>
+
+        <h3>2. Statistical Thinking (Not Just Tests)</h3>
+
+        <p>Analysts run A/B tests and calculate p-values. Data scientists need to think statistically at a deeper level — understanding bias-variance tradeoffs, selection bias in training data, confounders in feature engineering, and what assumptions your model is actually making.</p>
+
+        <p>The book that changed my thinking was <em>"Statistical Rethinking"</em> by Richard McElreath. It's technically about Bayesian statistics, but it's really about building the intuition to reason about uncertainty, causation, and model limitations.</p>
+
+        <h3>3. Machine Learning Engineering</h3>
+
+        <p>There's a vast gap between training a model in a notebook and having it run reliably in production. The engineering skills I had to build:</p>
+
+        <ul>
+          <li><strong>Version control for everything</strong> — code, data, models, configurations</li>
+          <li><strong>Containerization</strong> — Docker for reproducible environments</li>
+          <li><strong>API design</strong> — serving predictions via REST endpoints</li>
+          <li><strong>Monitoring</strong> — detecting when a model's performance degrades in production</li>
+          <li><strong>Testing</strong> — unit tests for data transformations, integration tests for pipelines</li>
+        </ul>
+
+        <p>None of this was part of any data science course I took. I learned it by pairing with software engineers and reading their code.</p>
+
+        <h3>4. Business Context Remains Your Superpower</h3>
+
+        <p>Here's the thing that analyst-turned-scientists often underestimate: your business context is a <strong>massive advantage</strong>. You already know how to talk to stakeholders, translate vague requests into concrete analysis, and present findings that drive decisions.</p>
+
+        <p>Many scientists who came through PhD programs or engineering backgrounds struggle with this. They build technically impressive models that nobody uses because they don't connect to a business outcome. Your analyst background means you instinctively frame work around impact, not just accuracy metrics.</p>
+
+        <h2>The Mistakes I Made</h2>
+
+        <h3>Mistake 1: Chasing Certifications Instead of Projects</h3>
+
+        <p>I spent my first six months collecting certificates — Coursera, DataCamp, edX. I now have a nice collection of PDFs that no hiring manager has ever asked about.</p>
+
+        <p>What actually got me my first data science role was a portfolio project. I built an end-to-end churn prediction pipeline for a public dataset, deployed it as an API, and wrote a blog post about the design decisions. That single project demonstrated more than five certificates combined.</p>
+
+        <p><strong>Lesson:</strong> Build things. Deploy them. Write about them. That's your resume.</p>
+
+        <h3>Mistake 2: Going Deep on Deep Learning Too Early</h3>
+
+        <p>I spent weeks implementing CNNs and GANs while my job required gradient-boosted trees and logistic regression. Deep learning is exciting but irrelevant for most industry data science work — at least at the start.</p>
+
+        <p>The skills that got me hired and productive:</p>
+
+        <ul>
+          <li>Knowing when to use XGBoost vs. logistic regression vs. a simple heuristic</li>
+          <li>Feature engineering that leverages domain knowledge</li>
+          <li>Rigorous evaluation methodology (proper cross-validation, avoiding leakage)</li>
+          <li>Clear communication of model results and limitations</li>
+        </ul>
+
+        <p>Deep learning became relevant later, for specific use cases. Starting there would have been premature optimization of my learning.</p>
+
+        <h3>Mistake 3: Not Asking for ML Projects at Work</h3>
+
+        <p>For too long, I assumed I needed permission to do data science work. I kept waiting for someone to assign me an ML project. They never did — because everyone saw me as an analyst.</p>
+
+        <p>What worked was finding a pain point that my team already had and proposing an ML solution. "We manually flag suspicious transactions every week — what if I built a model to automate the triage?" That first internal project, even though it was simple, shifted how people perceived my capabilities.</p>
+
+        <h2>The Mindset Shifts</h2>
+
+        <h3>From "What Happened" to "What Will Happen"</h3>
+
+        <p>Analysts are retrospective by default. "Last quarter's revenue was X." "Campaign Y had Z% conversion." Data scientists are predictive. You need to train yourself to think in terms of future states, intervention effects, and counterfactuals.</p>
+
+        <h3>From "Right Answer" to "Useful Approximation"</h3>
+
+        <p>In analytics, your SQL query either returns the correct number or it doesn't. In data science, every model is wrong — the question is whether it's useful enough to beat the current decision-making process. Getting comfortable with uncertainty, error rates, and "good enough" is a necessary shift.</p>
+
+        <h3>From Consumer to Builder</h3>
+
+        <p>Analysts consume tools — Tableau, Excel, SQL clients. Data scientists build tools — pipelines, models, APIs, monitoring systems. The shift from user to creator takes deliberate practice and a willingness to be bad at engineering before you're good at it.</p>
+
+        <h2>Advice for Those on the Path</h2>
+
+        <ol>
+          <li><strong>Start with your domain.</strong> The best first ML project uses data you already understand from your analyst work.</li>
+          <li><strong>Learn software engineering basics.</strong> Git, testing, code review, CI/CD. This is what separates scientists who ship from scientists who prototype.</li>
+          <li><strong>Build one end-to-end project.</strong> From data → model → deployment → monitoring. Breadth matters more than depth when you're starting out.</li>
+          <li><strong>Pair with engineers.</strong> You'll learn more from one code review with a senior engineer than from ten hours of tutorials.</li>
+          <li><strong>Don't quit your analyst job too early.</strong> Transition internally if possible. Build credibility with real projects before hunting for a new role.</li>
+        </ol>
+
+        <p>The transition isn't easy, but if you're an analyst who loves digging into data and wants to build systems that make decisions at scale, it's one of the most rewarding career moves you can make.</p>
+
+        <hr>
+
+        <p><em>Going through this transition yourself? <a href="../index.html#contact">I'd love to hear your story</a> — the challenges are different for everyone, and I'm always happy to share what worked for me.</em></p>
+
+      </div>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Koushik Datla. Built with care.</p>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
